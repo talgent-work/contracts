@@ -1011,7 +1011,11 @@ func (x *ContentBlock) GetMimeType() string {
 type MessagePayload struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Content blocks in order.
-	Content       []*ContentBlock `protobuf:"bytes,1,rep,name=content,proto3" json:"content,omitempty"`
+	Content []*ContentBlock `protobuf:"bytes,1,rep,name=content,proto3" json:"content,omitempty"`
+	// A user input: the input ID the Harness echoed it under, the one the input
+	// was sent with, so a reader matches what it sent to the recorded message.
+	// Empty for any other message, and for an input whose echo kept no ID.
+	InputId       string `protobuf:"bytes,2,opt,name=input_id,json=inputId,proto3" json:"input_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1051,6 +1055,13 @@ func (x *MessagePayload) GetContent() []*ContentBlock {
 		return x.Content
 	}
 	return nil
+}
+
+func (x *MessagePayload) GetInputId() string {
+	if x != nil {
+		return x.InputId
+	}
+	return ""
 }
 
 // ActionPayload is a tool call; its full input is the message's detail body.
@@ -1521,9 +1532,12 @@ type PendingInteraction struct {
 	// Turn the request belongs to.
 	TurnId string `protobuf:"bytes,8,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
 	// Agent that made the request, as in UnifiedMessage.agent.
-	Agent         *string `protobuf:"bytes,9,opt,name=agent,proto3,oneof" json:"agent,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Agent *string `protobuf:"bytes,9,opt,name=agent,proto3,oneof" json:"agent,omitempty"`
+	// Rules the Harness suggests remembering when the user always allows the
+	// call; empty when it suggests none. Its other suggestions are not listed.
+	SuggestedRules []*PermissionRule `protobuf:"bytes,10,rep,name=suggested_rules,json=suggestedRules,proto3" json:"suggested_rules,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *PendingInteraction) Reset() {
@@ -1619,6 +1633,70 @@ func (x *PendingInteraction) GetAgent() string {
 	return ""
 }
 
+func (x *PendingInteraction) GetSuggestedRules() []*PermissionRule {
+	if x != nil {
+		return x.SuggestedRules
+	}
+	return nil
+}
+
+// PermissionRule is one native permission rule: a tool and, optionally, the
+// part of its input the rule matches.
+type PermissionRule struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Tool the rule applies to.
+	ToolName string `protobuf:"bytes,1,opt,name=tool_name,json=toolName,proto3" json:"tool_name,omitempty"`
+	// What the rule matches in the tool's input, such as a command prefix;
+	// empty when it matches every call of the tool.
+	RuleContent   string `protobuf:"bytes,2,opt,name=rule_content,json=ruleContent,proto3" json:"rule_content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PermissionRule) Reset() {
+	*x = PermissionRule{}
+	mi := &file_dispatcher_public_v1_unified_message_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PermissionRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PermissionRule) ProtoMessage() {}
+
+func (x *PermissionRule) ProtoReflect() protoreflect.Message {
+	mi := &file_dispatcher_public_v1_unified_message_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PermissionRule.ProtoReflect.Descriptor instead.
+func (*PermissionRule) Descriptor() ([]byte, []int) {
+	return file_dispatcher_public_v1_unified_message_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *PermissionRule) GetToolName() string {
+	if x != nil {
+		return x.ToolName
+	}
+	return ""
+}
+
+func (x *PermissionRule) GetRuleContent() string {
+	if x != nil {
+		return x.RuleContent
+	}
+	return ""
+}
+
 var File_dispatcher_public_v1_unified_message_proto protoreflect.FileDescriptor
 
 const file_dispatcher_public_v1_unified_message_proto_rawDesc = "" +
@@ -1670,9 +1748,10 @@ const file_dispatcher_public_v1_unified_message_proto_rawDesc = "" +
 	"\fContentBlock\x12:\n" +
 	"\x04type\x18\x01 \x01(\x0e2&.dispatcher.public.v1.ContentBlockTypeR\x04type\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1b\n" +
-	"\tmime_type\x18\x03 \x01(\tR\bmimeType\"N\n" +
+	"\tmime_type\x18\x03 \x01(\tR\bmimeType\"i\n" +
 	"\x0eMessagePayload\x12<\n" +
-	"\acontent\x18\x01 \x03(\v2\".dispatcher.public.v1.ContentBlockR\acontent\"h\n" +
+	"\acontent\x18\x01 \x03(\v2\".dispatcher.public.v1.ContentBlockR\acontent\x12\x19\n" +
+	"\binput_id\x18\x02 \x01(\tR\ainputId\"h\n" +
 	"\rActionPayload\x12 \n" +
 	"\ftool_call_id\x18\x01 \x01(\tR\n" +
 	"toolCallId\x12\x1b\n" +
@@ -1708,7 +1787,7 @@ const file_dispatcher_public_v1_unified_message_proto_rawDesc = "" +
 	"durationMs\"<\n" +
 	"\fErrorPayload\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\xbc\x02\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x8b\x03\n" +
 	"\x12PendingInteraction\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12 \n" +
 	"\ftool_call_id\x18\x02 \x01(\tR\n" +
@@ -1719,8 +1798,13 @@ const file_dispatcher_public_v1_unified_message_proto_rawDesc = "" +
 	"\x13question_input_json\x18\x06 \x01(\tR\x11questionInputJson\x12'\n" +
 	"\x0freply_submitted\x18\a \x01(\bR\x0ereplySubmitted\x12\x17\n" +
 	"\aturn_id\x18\b \x01(\tR\x06turnId\x12\x19\n" +
-	"\x05agent\x18\t \x01(\tH\x00R\x05agent\x88\x01\x01B\b\n" +
-	"\x06_agent*\xf7\x02\n" +
+	"\x05agent\x18\t \x01(\tH\x00R\x05agent\x88\x01\x01\x12M\n" +
+	"\x0fsuggested_rules\x18\n" +
+	" \x03(\v2$.dispatcher.public.v1.PermissionRuleR\x0esuggestedRulesB\b\n" +
+	"\x06_agent\"P\n" +
+	"\x0ePermissionRule\x12\x1b\n" +
+	"\ttool_name\x18\x01 \x01(\tR\btoolName\x12!\n" +
+	"\frule_content\x18\x02 \x01(\tR\vruleContent*\xf7\x02\n" +
 	"\x12UnifiedMessageKind\x12$\n" +
 	" UNIFIED_MESSAGE_KIND_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eUNIFIED_MESSAGE_KIND_ASSISTANT\x10\x01\x12\x1d\n" +
@@ -1780,7 +1864,7 @@ func file_dispatcher_public_v1_unified_message_proto_rawDescGZIP() []byte {
 }
 
 var file_dispatcher_public_v1_unified_message_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_dispatcher_public_v1_unified_message_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_dispatcher_public_v1_unified_message_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_dispatcher_public_v1_unified_message_proto_goTypes = []any{
 	(UnifiedMessageKind)(0),       // 0: dispatcher.public.v1.UnifiedMessageKind
 	(ContentBlockType)(0),         // 1: dispatcher.public.v1.ContentBlockType
@@ -1801,10 +1885,11 @@ var file_dispatcher_public_v1_unified_message_proto_goTypes = []any{
 	(*ResultPayload)(nil),         // 16: dispatcher.public.v1.ResultPayload
 	(*ErrorPayload)(nil),          // 17: dispatcher.public.v1.ErrorPayload
 	(*PendingInteraction)(nil),    // 18: dispatcher.public.v1.PendingInteraction
-	(*timestamppb.Timestamp)(nil), // 19: google.protobuf.Timestamp
+	(*PermissionRule)(nil),        // 19: dispatcher.public.v1.PermissionRule
+	(*timestamppb.Timestamp)(nil), // 20: google.protobuf.Timestamp
 }
 var file_dispatcher_public_v1_unified_message_proto_depIdxs = []int32{
-	19, // 0: dispatcher.public.v1.UnifiedMessage.timestamp:type_name -> google.protobuf.Timestamp
+	20, // 0: dispatcher.public.v1.UnifiedMessage.timestamp:type_name -> google.protobuf.Timestamp
 	0,  // 1: dispatcher.public.v1.UnifiedMessage.kind:type_name -> dispatcher.public.v1.UnifiedMessageKind
 	6,  // 2: dispatcher.public.v1.UnifiedMessage.detail_format:type_name -> dispatcher.public.v1.MessageDetailFormat
 	8,  // 3: dispatcher.public.v1.UnifiedMessage.tool_preview:type_name -> dispatcher.public.v1.ToolOutputPreview
@@ -1822,11 +1907,12 @@ var file_dispatcher_public_v1_unified_message_proto_depIdxs = []int32{
 	3,  // 15: dispatcher.public.v1.PermissionPayload.decision:type_name -> dispatcher.public.v1.PermissionDecision
 	4,  // 16: dispatcher.public.v1.InteractionPayload.phase:type_name -> dispatcher.public.v1.InteractionPhase
 	5,  // 17: dispatcher.public.v1.ResultPayload.status:type_name -> dispatcher.public.v1.ResultStatus
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	19, // 18: dispatcher.public.v1.PendingInteraction.suggested_rules:type_name -> dispatcher.public.v1.PermissionRule
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_dispatcher_public_v1_unified_message_proto_init() }
@@ -1850,7 +1936,7 @@ func file_dispatcher_public_v1_unified_message_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dispatcher_public_v1_unified_message_proto_rawDesc), len(file_dispatcher_public_v1_unified_message_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   12,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

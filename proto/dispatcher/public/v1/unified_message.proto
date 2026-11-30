@@ -214,6 +214,10 @@ message ContentBlock {
 message MessagePayload {
   // Content blocks in order.
   repeated ContentBlock content = 1;
+  // A user input: the input ID the Harness echoed it under, the one the input
+  // was sent with, so a reader matches what it sent to the recorded message.
+  // Empty for any other message, and for an input whose echo kept no ID.
+  string input_id = 2;
 }
 
 // ActionPayload is a tool call; its full input is the message's detail body.
@@ -314,4 +318,17 @@ message PendingInteraction {
   string turn_id = 8;
   // Agent that made the request, as in UnifiedMessage.agent.
   optional string agent = 9;
+  // Rules the Harness suggests remembering when the user always allows the
+  // call; empty when it suggests none. Its other suggestions are not listed.
+  repeated PermissionRule suggested_rules = 10;
+}
+
+// PermissionRule is one native permission rule: a tool and, optionally, the
+// part of its input the rule matches.
+message PermissionRule {
+  // Tool the rule applies to.
+  string tool_name = 1;
+  // What the rule matches in the tool's input, such as a command prefix;
+  // empty when it matches every call of the tool.
+  string rule_content = 2;
 }

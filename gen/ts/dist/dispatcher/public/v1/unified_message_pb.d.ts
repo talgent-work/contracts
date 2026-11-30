@@ -342,6 +342,15 @@ export declare type MessagePayload = Message<"dispatcher.public.v1.MessagePayloa
    * @generated from field: repeated dispatcher.public.v1.ContentBlock content = 1;
    */
   content: ContentBlock[];
+
+  /**
+   * A user input: the input ID the Harness echoed it under, the one the input
+   * was sent with, so a reader matches what it sent to the recorded message.
+   * Empty for any other message, and for an input whose echo kept no ID.
+   *
+   * @generated from field: string input_id = 2;
+   */
+  inputId: string;
 };
 
 /**
@@ -672,6 +681,14 @@ export declare type PendingInteraction = Message<"dispatcher.public.v1.PendingIn
    * @generated from field: optional string agent = 9;
    */
   agent?: string;
+
+  /**
+   * Rules the Harness suggests remembering when the user always allows the
+   * call; empty when it suggests none. Its other suggestions are not listed.
+   *
+   * @generated from field: repeated dispatcher.public.v1.PermissionRule suggested_rules = 10;
+   */
+  suggestedRules: PermissionRule[];
 };
 
 /**
@@ -679,6 +696,35 @@ export declare type PendingInteraction = Message<"dispatcher.public.v1.PendingIn
  * Use `create(PendingInteractionSchema)` to create a new message.
  */
 export declare const PendingInteractionSchema: GenMessage<PendingInteraction>;
+
+/**
+ * PermissionRule is one native permission rule: a tool and, optionally, the
+ * part of its input the rule matches.
+ *
+ * @generated from message dispatcher.public.v1.PermissionRule
+ */
+export declare type PermissionRule = Message<"dispatcher.public.v1.PermissionRule"> & {
+  /**
+   * Tool the rule applies to.
+   *
+   * @generated from field: string tool_name = 1;
+   */
+  toolName: string;
+
+  /**
+   * What the rule matches in the tool's input, such as a command prefix;
+   * empty when it matches every call of the tool.
+   *
+   * @generated from field: string rule_content = 2;
+   */
+  ruleContent: string;
+};
+
+/**
+ * Describes the message dispatcher.public.v1.PermissionRule.
+ * Use `create(PermissionRuleSchema)` to create a new message.
+ */
+export declare const PermissionRuleSchema: GenMessage<PermissionRule>;
 
 /**
  * UnifiedMessageKind is the product meaning of a Harness message, independent

@@ -351,6 +351,15 @@ export declare type MessagePayload = Message<"dispatcher.public.v1.MessagePayloa
    * @generated from field: string input_id = 2;
    */
   inputId: string;
+
+  /**
+   * Assistant text that was told live as a Message Draft: the draft_key its
+   * MessageDraftFrames carried, so a reader replaces that draft with this
+   * message. Empty for any other message.
+   *
+   * @generated from field: string draft_key = 3;
+   */
+  draftKey: string;
 };
 
 /**

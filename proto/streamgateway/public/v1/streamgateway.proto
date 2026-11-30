@@ -121,7 +121,30 @@ message WatchStreamResponse {
     // Sent while the stream is otherwise quiet, so idle connections stay open
     // and a reader that hears nothing for two intervals knows the stream died.
     HeartbeatFrame heartbeat = 5;
+    // Assistant text of the Harness root Agent still being generated. It is
+    // never stored; the message it becomes carries the same draft_key and
+    // replaces it.
+    MessageDraftFrame message_draft = 6;
   }
+}
+
+// MessageDraftFrame is part or all of a Message Draft: the root Agent's
+// assistant text while the Harness still generates it. A frame at offset 0
+// holds the whole text so far and replaces what a reader holds; any other
+// frame continues the text at its offset, and a reader whose text is not
+// that long waits for the next frame at offset 0, which follows at least
+// every second while the text grows.
+message MessageDraftFrame {
+  // AgentWork identity.
+  string agent_work_id = 1;
+  // Turn the text belongs to.
+  string turn_id = 2;
+  // Names the Message Draft; the recorded message's MessagePayload.draft_key.
+  string draft_key = 3;
+  // Where text starts, in Unicode code points of the whole Message Draft.
+  uint32 offset = 4;
+  // The text from offset on.
+  string text = 5;
 }
 
 // HeartbeatFrame says only that the stream is alive.

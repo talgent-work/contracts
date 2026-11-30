@@ -284,6 +284,16 @@ export declare type WatchStreamResponse = Message<"streamgateway.public.v1.Watch
      */
     value: HeartbeatFrame;
     case: "heartbeat";
+  } | {
+    /**
+     * Assistant text of the Harness root Agent still being generated. It is
+     * never stored; the message it becomes carries the same draft_key and
+     * replaces it.
+     *
+     * @generated from field: streamgateway.public.v1.MessageDraftFrame message_draft = 6;
+     */
+    value: MessageDraftFrame;
+    case: "messageDraft";
   } | { case: undefined; value?: undefined };
 };
 
@@ -292,6 +302,59 @@ export declare type WatchStreamResponse = Message<"streamgateway.public.v1.Watch
  * Use `create(WatchStreamResponseSchema)` to create a new message.
  */
 export declare const WatchStreamResponseSchema: GenMessage<WatchStreamResponse>;
+
+/**
+ * MessageDraftFrame is part or all of a Message Draft: the root Agent's
+ * assistant text while the Harness still generates it. A frame at offset 0
+ * holds the whole text so far and replaces what a reader holds; any other
+ * frame continues the text at its offset, and a reader whose text is not
+ * that long waits for the next frame at offset 0, which follows at least
+ * every second while the text grows.
+ *
+ * @generated from message streamgateway.public.v1.MessageDraftFrame
+ */
+export declare type MessageDraftFrame = Message<"streamgateway.public.v1.MessageDraftFrame"> & {
+  /**
+   * AgentWork identity.
+   *
+   * @generated from field: string agent_work_id = 1;
+   */
+  agentWorkId: string;
+
+  /**
+   * Turn the text belongs to.
+   *
+   * @generated from field: string turn_id = 2;
+   */
+  turnId: string;
+
+  /**
+   * Names the Message Draft; the recorded message's MessagePayload.draft_key.
+   *
+   * @generated from field: string draft_key = 3;
+   */
+  draftKey: string;
+
+  /**
+   * Where text starts, in Unicode code points of the whole Message Draft.
+   *
+   * @generated from field: uint32 offset = 4;
+   */
+  offset: number;
+
+  /**
+   * The text from offset on.
+   *
+   * @generated from field: string text = 5;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message streamgateway.public.v1.MessageDraftFrame.
+ * Use `create(MessageDraftFrameSchema)` to create a new message.
+ */
+export declare const MessageDraftFrameSchema: GenMessage<MessageDraftFrame>;
 
 /**
  * HeartbeatFrame says only that the stream is alive.

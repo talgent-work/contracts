@@ -416,6 +416,7 @@ type WatchStreamResponse struct {
 	//	*WatchStreamResponse_Diagnostic
 	//	*WatchStreamResponse_AccessWithdrawn
 	//	*WatchStreamResponse_Heartbeat
+	//	*WatchStreamResponse_MessageDraft
 	Payload       isWatchStreamResponse_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -503,6 +504,15 @@ func (x *WatchStreamResponse) GetHeartbeat() *HeartbeatFrame {
 	return nil
 }
 
+func (x *WatchStreamResponse) GetMessageDraft() *MessageDraftFrame {
+	if x != nil {
+		if x, ok := x.Payload.(*WatchStreamResponse_MessageDraft); ok {
+			return x.MessageDraft
+		}
+	}
+	return nil
+}
+
 type isWatchStreamResponse_Payload interface {
 	isWatchStreamResponse_Payload()
 }
@@ -534,6 +544,13 @@ type WatchStreamResponse_Heartbeat struct {
 	Heartbeat *HeartbeatFrame `protobuf:"bytes,5,opt,name=heartbeat,proto3,oneof"`
 }
 
+type WatchStreamResponse_MessageDraft struct {
+	// Assistant text of the Harness root Agent still being generated. It is
+	// never stored; the message it becomes carries the same draft_key and
+	// replaces it.
+	MessageDraft *MessageDraftFrame `protobuf:"bytes,6,opt,name=message_draft,json=messageDraft,proto3,oneof"`
+}
+
 func (*WatchStreamResponse_Message) isWatchStreamResponse_Payload() {}
 
 func (*WatchStreamResponse_WorkState) isWatchStreamResponse_Payload() {}
@@ -544,6 +561,95 @@ func (*WatchStreamResponse_AccessWithdrawn) isWatchStreamResponse_Payload() {}
 
 func (*WatchStreamResponse_Heartbeat) isWatchStreamResponse_Payload() {}
 
+func (*WatchStreamResponse_MessageDraft) isWatchStreamResponse_Payload() {}
+
+// MessageDraftFrame is part or all of a Message Draft: the root Agent's
+// assistant text while the Harness still generates it. A frame at offset 0
+// holds the whole text so far and replaces what a reader holds; any other
+// frame continues the text at its offset, and a reader whose text is not
+// that long waits for the next frame at offset 0, which follows at least
+// every second while the text grows.
+type MessageDraftFrame struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// AgentWork identity.
+	AgentWorkId string `protobuf:"bytes,1,opt,name=agent_work_id,json=agentWorkId,proto3" json:"agent_work_id,omitempty"`
+	// Turn the text belongs to.
+	TurnId string `protobuf:"bytes,2,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
+	// Names the Message Draft; the recorded message's MessagePayload.draft_key.
+	DraftKey string `protobuf:"bytes,3,opt,name=draft_key,json=draftKey,proto3" json:"draft_key,omitempty"`
+	// Where text starts, in Unicode code points of the whole Message Draft.
+	Offset uint32 `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
+	// The text from offset on.
+	Text          string `protobuf:"bytes,5,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MessageDraftFrame) Reset() {
+	*x = MessageDraftFrame{}
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MessageDraftFrame) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MessageDraftFrame) ProtoMessage() {}
+
+func (x *MessageDraftFrame) ProtoReflect() protoreflect.Message {
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MessageDraftFrame.ProtoReflect.Descriptor instead.
+func (*MessageDraftFrame) Descriptor() ([]byte, []int) {
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *MessageDraftFrame) GetAgentWorkId() string {
+	if x != nil {
+		return x.AgentWorkId
+	}
+	return ""
+}
+
+func (x *MessageDraftFrame) GetTurnId() string {
+	if x != nil {
+		return x.TurnId
+	}
+	return ""
+}
+
+func (x *MessageDraftFrame) GetDraftKey() string {
+	if x != nil {
+		return x.DraftKey
+	}
+	return ""
+}
+
+func (x *MessageDraftFrame) GetOffset() uint32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *MessageDraftFrame) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
 // HeartbeatFrame says only that the stream is alive.
 type HeartbeatFrame struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -553,7 +659,7 @@ type HeartbeatFrame struct {
 
 func (x *HeartbeatFrame) Reset() {
 	*x = HeartbeatFrame{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[6]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -565,7 +671,7 @@ func (x *HeartbeatFrame) String() string {
 func (*HeartbeatFrame) ProtoMessage() {}
 
 func (x *HeartbeatFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[6]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -578,7 +684,7 @@ func (x *HeartbeatFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartbeatFrame.ProtoReflect.Descriptor instead.
 func (*HeartbeatFrame) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{6}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{7}
 }
 
 // AccessWithdrawnFrame ends a reader's stream after a Work Share was revoked
@@ -593,7 +699,7 @@ type AccessWithdrawnFrame struct {
 
 func (x *AccessWithdrawnFrame) Reset() {
 	*x = AccessWithdrawnFrame{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[7]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -605,7 +711,7 @@ func (x *AccessWithdrawnFrame) String() string {
 func (*AccessWithdrawnFrame) ProtoMessage() {}
 
 func (x *AccessWithdrawnFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[7]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -618,7 +724,7 @@ func (x *AccessWithdrawnFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccessWithdrawnFrame.ProtoReflect.Descriptor instead.
 func (*AccessWithdrawnFrame) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{7}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AccessWithdrawnFrame) GetAgentWorkId() string {
@@ -647,7 +753,7 @@ type WorkAccessFrame struct {
 
 func (x *WorkAccessFrame) Reset() {
 	*x = WorkAccessFrame{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[8]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -659,7 +765,7 @@ func (x *WorkAccessFrame) String() string {
 func (*WorkAccessFrame) ProtoMessage() {}
 
 func (x *WorkAccessFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[8]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -672,7 +778,7 @@ func (x *WorkAccessFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkAccessFrame.ProtoReflect.Descriptor instead.
 func (*WorkAccessFrame) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{8}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *WorkAccessFrame) GetAgentWorkId() string {
@@ -736,7 +842,7 @@ type RetainedWorkReaders struct {
 
 func (x *RetainedWorkReaders) Reset() {
 	*x = RetainedWorkReaders{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[9]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -748,7 +854,7 @@ func (x *RetainedWorkReaders) String() string {
 func (*RetainedWorkReaders) ProtoMessage() {}
 
 func (x *RetainedWorkReaders) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[9]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -761,7 +867,7 @@ func (x *RetainedWorkReaders) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetainedWorkReaders.ProtoReflect.Descriptor instead.
 func (*RetainedWorkReaders) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{9}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RetainedWorkReaders) GetReaderIds() []string {
@@ -784,7 +890,7 @@ type MessageHistoryCursor struct {
 
 func (x *MessageHistoryCursor) Reset() {
 	*x = MessageHistoryCursor{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[10]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -796,7 +902,7 @@ func (x *MessageHistoryCursor) String() string {
 func (*MessageHistoryCursor) ProtoMessage() {}
 
 func (x *MessageHistoryCursor) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[10]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -809,7 +915,7 @@ func (x *MessageHistoryCursor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageHistoryCursor.ProtoReflect.Descriptor instead.
 func (*MessageHistoryCursor) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{10}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MessageHistoryCursor) GetTimestamp() *timestamppb.Timestamp {
@@ -856,7 +962,7 @@ type ListMessagesBySessionRequest struct {
 
 func (x *ListMessagesBySessionRequest) Reset() {
 	*x = ListMessagesBySessionRequest{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[11]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -868,7 +974,7 @@ func (x *ListMessagesBySessionRequest) String() string {
 func (*ListMessagesBySessionRequest) ProtoMessage() {}
 
 func (x *ListMessagesBySessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[11]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -881,7 +987,7 @@ func (x *ListMessagesBySessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesBySessionRequest.ProtoReflect.Descriptor instead.
 func (*ListMessagesBySessionRequest) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{11}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListMessagesBySessionRequest) GetAgentWorkId() string {
@@ -969,7 +1075,7 @@ type ListMessagesBySessionResponse struct {
 
 func (x *ListMessagesBySessionResponse) Reset() {
 	*x = ListMessagesBySessionResponse{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[12]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -981,7 +1087,7 @@ func (x *ListMessagesBySessionResponse) String() string {
 func (*ListMessagesBySessionResponse) ProtoMessage() {}
 
 func (x *ListMessagesBySessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[12]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -994,7 +1100,7 @@ func (x *ListMessagesBySessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesBySessionResponse.ProtoReflect.Descriptor instead.
 func (*ListMessagesBySessionResponse) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{12}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListMessagesBySessionResponse) GetMessages() []*v1.UnifiedMessage {
@@ -1031,7 +1137,7 @@ type WorkProgress struct {
 
 func (x *WorkProgress) Reset() {
 	*x = WorkProgress{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[13]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1043,7 +1149,7 @@ func (x *WorkProgress) String() string {
 func (*WorkProgress) ProtoMessage() {}
 
 func (x *WorkProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[13]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1056,7 +1162,7 @@ func (x *WorkProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkProgress.ProtoReflect.Descriptor instead.
 func (*WorkProgress) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{13}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *WorkProgress) GetItems() []*WorkProgressItem {
@@ -1090,7 +1196,7 @@ type WorkProgressItem struct {
 
 func (x *WorkProgressItem) Reset() {
 	*x = WorkProgressItem{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[14]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1102,7 +1208,7 @@ func (x *WorkProgressItem) String() string {
 func (*WorkProgressItem) ProtoMessage() {}
 
 func (x *WorkProgressItem) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[14]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1115,7 +1221,7 @@ func (x *WorkProgressItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkProgressItem.ProtoReflect.Descriptor instead.
 func (*WorkProgressItem) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{14}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *WorkProgressItem) GetId() string {
@@ -1170,7 +1276,7 @@ type WorkStateFrame struct {
 
 func (x *WorkStateFrame) Reset() {
 	*x = WorkStateFrame{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[15]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1182,7 +1288,7 @@ func (x *WorkStateFrame) String() string {
 func (*WorkStateFrame) ProtoMessage() {}
 
 func (x *WorkStateFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[15]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1195,7 +1301,7 @@ func (x *WorkStateFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkStateFrame.ProtoReflect.Descriptor instead.
 func (*WorkStateFrame) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{15}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *WorkStateFrame) GetAgentWorkId() string {
@@ -1269,7 +1375,7 @@ type StreamDiagnosticFrame struct {
 
 func (x *StreamDiagnosticFrame) Reset() {
 	*x = StreamDiagnosticFrame{}
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[16]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1281,7 +1387,7 @@ func (x *StreamDiagnosticFrame) String() string {
 func (*StreamDiagnosticFrame) ProtoMessage() {}
 
 func (x *StreamDiagnosticFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[16]
+	mi := &file_streamgateway_public_v1_streamgateway_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,7 +1400,7 @@ func (x *StreamDiagnosticFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamDiagnosticFrame.ProtoReflect.Descriptor instead.
 func (*StreamDiagnosticFrame) Descriptor() ([]byte, []int) {
-	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{16}
+	return file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *StreamDiagnosticFrame) GetAgentWorkId() string {
@@ -1366,7 +1472,7 @@ const file_streamgateway_public_v1_streamgateway_proto_rawDesc = "" +
 	"\bturn_ids\x18\x03 \x03(\tR\aturnIds\x12>\n" +
 	"\x05kinds\x18\x04 \x03(\x0e2(.dispatcher.public.v1.UnifiedMessageKindR\x05kinds\x12>\n" +
 	"\x1binclude_unattributed_errors\x18\x05 \x01(\bR\x19includeUnattributedErrorsB\b\n" +
-	"\x06_agent\"\xa3\x03\n" +
+	"\x06_agent\"\xf6\x03\n" +
 	"\x13WatchStreamResponse\x12@\n" +
 	"\amessage\x18\x01 \x01(\v2$.dispatcher.public.v1.UnifiedMessageH\x00R\amessage\x12H\n" +
 	"\n" +
@@ -1375,8 +1481,15 @@ const file_streamgateway_public_v1_streamgateway_proto_rawDesc = "" +
 	"diagnostic\x18\x03 \x01(\v2..streamgateway.public.v1.StreamDiagnosticFrameH\x00R\n" +
 	"diagnostic\x12Z\n" +
 	"\x10access_withdrawn\x18\x04 \x01(\v2-.streamgateway.public.v1.AccessWithdrawnFrameH\x00R\x0faccessWithdrawn\x12G\n" +
-	"\theartbeat\x18\x05 \x01(\v2'.streamgateway.public.v1.HeartbeatFrameH\x00R\theartbeatB\t\n" +
-	"\apayload\"\x10\n" +
+	"\theartbeat\x18\x05 \x01(\v2'.streamgateway.public.v1.HeartbeatFrameH\x00R\theartbeat\x12Q\n" +
+	"\rmessage_draft\x18\x06 \x01(\v2*.streamgateway.public.v1.MessageDraftFrameH\x00R\fmessageDraftB\t\n" +
+	"\apayload\"\x99\x01\n" +
+	"\x11MessageDraftFrame\x12\"\n" +
+	"\ragent_work_id\x18\x01 \x01(\tR\vagentWorkId\x12\x17\n" +
+	"\aturn_id\x18\x02 \x01(\tR\x06turnId\x12\x1b\n" +
+	"\tdraft_key\x18\x03 \x01(\tR\bdraftKey\x12\x16\n" +
+	"\x06offset\x18\x04 \x01(\rR\x06offset\x12\x12\n" +
+	"\x04text\x18\x05 \x01(\tR\x04text\"\x10\n" +
 	"\x0eHeartbeatFrame\":\n" +
 	"\x14AccessWithdrawnFrame\x12\"\n" +
 	"\ragent_work_id\x18\x01 \x01(\tR\vagentWorkId\"\xc0\x01\n" +
@@ -1457,7 +1570,7 @@ func file_streamgateway_public_v1_streamgateway_proto_rawDescGZIP() []byte {
 	return file_streamgateway_public_v1_streamgateway_proto_rawDescData
 }
 
-var file_streamgateway_public_v1_streamgateway_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_streamgateway_public_v1_streamgateway_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_streamgateway_public_v1_streamgateway_proto_goTypes = []any{
 	(*GetToolDetailRequest)(nil),          // 0: streamgateway.public.v1.GetToolDetailRequest
 	(*GetToolDetailResponse)(nil),         // 1: streamgateway.public.v1.GetToolDetailResponse
@@ -1465,63 +1578,65 @@ var file_streamgateway_public_v1_streamgateway_proto_goTypes = []any{
 	(*GetMessageDetailResponse)(nil),      // 3: streamgateway.public.v1.GetMessageDetailResponse
 	(*WatchStreamRequest)(nil),            // 4: streamgateway.public.v1.WatchStreamRequest
 	(*WatchStreamResponse)(nil),           // 5: streamgateway.public.v1.WatchStreamResponse
-	(*HeartbeatFrame)(nil),                // 6: streamgateway.public.v1.HeartbeatFrame
-	(*AccessWithdrawnFrame)(nil),          // 7: streamgateway.public.v1.AccessWithdrawnFrame
-	(*WorkAccessFrame)(nil),               // 8: streamgateway.public.v1.WorkAccessFrame
-	(*RetainedWorkReaders)(nil),           // 9: streamgateway.public.v1.RetainedWorkReaders
-	(*MessageHistoryCursor)(nil),          // 10: streamgateway.public.v1.MessageHistoryCursor
-	(*ListMessagesBySessionRequest)(nil),  // 11: streamgateway.public.v1.ListMessagesBySessionRequest
-	(*ListMessagesBySessionResponse)(nil), // 12: streamgateway.public.v1.ListMessagesBySessionResponse
-	(*WorkProgress)(nil),                  // 13: streamgateway.public.v1.WorkProgress
-	(*WorkProgressItem)(nil),              // 14: streamgateway.public.v1.WorkProgressItem
-	(*WorkStateFrame)(nil),                // 15: streamgateway.public.v1.WorkStateFrame
-	(*StreamDiagnosticFrame)(nil),         // 16: streamgateway.public.v1.StreamDiagnosticFrame
-	(*v1.ToolOutputPreview)(nil),          // 17: dispatcher.public.v1.ToolOutputPreview
-	(v1.MessageDetailFormat)(0),           // 18: dispatcher.public.v1.MessageDetailFormat
-	(v1.UnifiedMessageKind)(0),            // 19: dispatcher.public.v1.UnifiedMessageKind
-	(*v1.UnifiedMessage)(nil),             // 20: dispatcher.public.v1.UnifiedMessage
-	(*timestamppb.Timestamp)(nil),         // 21: google.protobuf.Timestamp
-	(*v11.StartupProgress)(nil),           // 22: agent.public.v1.StartupProgress
-	(*v11.SubAgent)(nil),                  // 23: agent.public.v1.SubAgent
+	(*MessageDraftFrame)(nil),             // 6: streamgateway.public.v1.MessageDraftFrame
+	(*HeartbeatFrame)(nil),                // 7: streamgateway.public.v1.HeartbeatFrame
+	(*AccessWithdrawnFrame)(nil),          // 8: streamgateway.public.v1.AccessWithdrawnFrame
+	(*WorkAccessFrame)(nil),               // 9: streamgateway.public.v1.WorkAccessFrame
+	(*RetainedWorkReaders)(nil),           // 10: streamgateway.public.v1.RetainedWorkReaders
+	(*MessageHistoryCursor)(nil),          // 11: streamgateway.public.v1.MessageHistoryCursor
+	(*ListMessagesBySessionRequest)(nil),  // 12: streamgateway.public.v1.ListMessagesBySessionRequest
+	(*ListMessagesBySessionResponse)(nil), // 13: streamgateway.public.v1.ListMessagesBySessionResponse
+	(*WorkProgress)(nil),                  // 14: streamgateway.public.v1.WorkProgress
+	(*WorkProgressItem)(nil),              // 15: streamgateway.public.v1.WorkProgressItem
+	(*WorkStateFrame)(nil),                // 16: streamgateway.public.v1.WorkStateFrame
+	(*StreamDiagnosticFrame)(nil),         // 17: streamgateway.public.v1.StreamDiagnosticFrame
+	(*v1.ToolOutputPreview)(nil),          // 18: dispatcher.public.v1.ToolOutputPreview
+	(v1.MessageDetailFormat)(0),           // 19: dispatcher.public.v1.MessageDetailFormat
+	(v1.UnifiedMessageKind)(0),            // 20: dispatcher.public.v1.UnifiedMessageKind
+	(*v1.UnifiedMessage)(nil),             // 21: dispatcher.public.v1.UnifiedMessage
+	(*timestamppb.Timestamp)(nil),         // 22: google.protobuf.Timestamp
+	(*v11.StartupProgress)(nil),           // 23: agent.public.v1.StartupProgress
+	(*v11.SubAgent)(nil),                  // 24: agent.public.v1.SubAgent
 }
 var file_streamgateway_public_v1_streamgateway_proto_depIdxs = []int32{
 	3,  // 0: streamgateway.public.v1.GetToolDetailResponse.input:type_name -> streamgateway.public.v1.GetMessageDetailResponse
 	3,  // 1: streamgateway.public.v1.GetToolDetailResponse.output:type_name -> streamgateway.public.v1.GetMessageDetailResponse
-	17, // 2: streamgateway.public.v1.GetToolDetailResponse.preview:type_name -> dispatcher.public.v1.ToolOutputPreview
-	18, // 3: streamgateway.public.v1.GetMessageDetailResponse.format:type_name -> dispatcher.public.v1.MessageDetailFormat
-	19, // 4: streamgateway.public.v1.WatchStreamRequest.kinds:type_name -> dispatcher.public.v1.UnifiedMessageKind
-	20, // 5: streamgateway.public.v1.WatchStreamResponse.message:type_name -> dispatcher.public.v1.UnifiedMessage
-	15, // 6: streamgateway.public.v1.WatchStreamResponse.work_state:type_name -> streamgateway.public.v1.WorkStateFrame
-	16, // 7: streamgateway.public.v1.WatchStreamResponse.diagnostic:type_name -> streamgateway.public.v1.StreamDiagnosticFrame
-	7,  // 8: streamgateway.public.v1.WatchStreamResponse.access_withdrawn:type_name -> streamgateway.public.v1.AccessWithdrawnFrame
-	6,  // 9: streamgateway.public.v1.WatchStreamResponse.heartbeat:type_name -> streamgateway.public.v1.HeartbeatFrame
-	9,  // 10: streamgateway.public.v1.WorkAccessFrame.made_private:type_name -> streamgateway.public.v1.RetainedWorkReaders
-	21, // 11: streamgateway.public.v1.MessageHistoryCursor.timestamp:type_name -> google.protobuf.Timestamp
-	10, // 12: streamgateway.public.v1.ListMessagesBySessionRequest.before:type_name -> streamgateway.public.v1.MessageHistoryCursor
-	19, // 13: streamgateway.public.v1.ListMessagesBySessionRequest.kinds:type_name -> dispatcher.public.v1.UnifiedMessageKind
-	10, // 14: streamgateway.public.v1.ListMessagesBySessionRequest.from:type_name -> streamgateway.public.v1.MessageHistoryCursor
-	20, // 15: streamgateway.public.v1.ListMessagesBySessionResponse.messages:type_name -> dispatcher.public.v1.UnifiedMessage
-	10, // 16: streamgateway.public.v1.ListMessagesBySessionResponse.next_before:type_name -> streamgateway.public.v1.MessageHistoryCursor
-	14, // 17: streamgateway.public.v1.WorkProgress.items:type_name -> streamgateway.public.v1.WorkProgressItem
-	21, // 18: streamgateway.public.v1.WorkProgress.updated_at:type_name -> google.protobuf.Timestamp
-	21, // 19: streamgateway.public.v1.WorkStateFrame.updated_at:type_name -> google.protobuf.Timestamp
-	13, // 20: streamgateway.public.v1.WorkStateFrame.work_progress:type_name -> streamgateway.public.v1.WorkProgress
-	22, // 21: streamgateway.public.v1.WorkStateFrame.preparation_progress:type_name -> agent.public.v1.StartupProgress
-	23, // 22: streamgateway.public.v1.WorkStateFrame.subagents:type_name -> agent.public.v1.SubAgent
-	21, // 23: streamgateway.public.v1.StreamDiagnosticFrame.occurred_at:type_name -> google.protobuf.Timestamp
-	4,  // 24: streamgateway.public.v1.StreamGatewayService.WatchStream:input_type -> streamgateway.public.v1.WatchStreamRequest
-	11, // 25: streamgateway.public.v1.StreamGatewayService.ListMessagesBySession:input_type -> streamgateway.public.v1.ListMessagesBySessionRequest
-	2,  // 26: streamgateway.public.v1.StreamGatewayService.GetMessageDetail:input_type -> streamgateway.public.v1.GetMessageDetailRequest
-	0,  // 27: streamgateway.public.v1.StreamGatewayService.GetToolDetail:input_type -> streamgateway.public.v1.GetToolDetailRequest
-	5,  // 28: streamgateway.public.v1.StreamGatewayService.WatchStream:output_type -> streamgateway.public.v1.WatchStreamResponse
-	12, // 29: streamgateway.public.v1.StreamGatewayService.ListMessagesBySession:output_type -> streamgateway.public.v1.ListMessagesBySessionResponse
-	3,  // 30: streamgateway.public.v1.StreamGatewayService.GetMessageDetail:output_type -> streamgateway.public.v1.GetMessageDetailResponse
-	1,  // 31: streamgateway.public.v1.StreamGatewayService.GetToolDetail:output_type -> streamgateway.public.v1.GetToolDetailResponse
-	28, // [28:32] is the sub-list for method output_type
-	24, // [24:28] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	18, // 2: streamgateway.public.v1.GetToolDetailResponse.preview:type_name -> dispatcher.public.v1.ToolOutputPreview
+	19, // 3: streamgateway.public.v1.GetMessageDetailResponse.format:type_name -> dispatcher.public.v1.MessageDetailFormat
+	20, // 4: streamgateway.public.v1.WatchStreamRequest.kinds:type_name -> dispatcher.public.v1.UnifiedMessageKind
+	21, // 5: streamgateway.public.v1.WatchStreamResponse.message:type_name -> dispatcher.public.v1.UnifiedMessage
+	16, // 6: streamgateway.public.v1.WatchStreamResponse.work_state:type_name -> streamgateway.public.v1.WorkStateFrame
+	17, // 7: streamgateway.public.v1.WatchStreamResponse.diagnostic:type_name -> streamgateway.public.v1.StreamDiagnosticFrame
+	8,  // 8: streamgateway.public.v1.WatchStreamResponse.access_withdrawn:type_name -> streamgateway.public.v1.AccessWithdrawnFrame
+	7,  // 9: streamgateway.public.v1.WatchStreamResponse.heartbeat:type_name -> streamgateway.public.v1.HeartbeatFrame
+	6,  // 10: streamgateway.public.v1.WatchStreamResponse.message_draft:type_name -> streamgateway.public.v1.MessageDraftFrame
+	10, // 11: streamgateway.public.v1.WorkAccessFrame.made_private:type_name -> streamgateway.public.v1.RetainedWorkReaders
+	22, // 12: streamgateway.public.v1.MessageHistoryCursor.timestamp:type_name -> google.protobuf.Timestamp
+	11, // 13: streamgateway.public.v1.ListMessagesBySessionRequest.before:type_name -> streamgateway.public.v1.MessageHistoryCursor
+	20, // 14: streamgateway.public.v1.ListMessagesBySessionRequest.kinds:type_name -> dispatcher.public.v1.UnifiedMessageKind
+	11, // 15: streamgateway.public.v1.ListMessagesBySessionRequest.from:type_name -> streamgateway.public.v1.MessageHistoryCursor
+	21, // 16: streamgateway.public.v1.ListMessagesBySessionResponse.messages:type_name -> dispatcher.public.v1.UnifiedMessage
+	11, // 17: streamgateway.public.v1.ListMessagesBySessionResponse.next_before:type_name -> streamgateway.public.v1.MessageHistoryCursor
+	15, // 18: streamgateway.public.v1.WorkProgress.items:type_name -> streamgateway.public.v1.WorkProgressItem
+	22, // 19: streamgateway.public.v1.WorkProgress.updated_at:type_name -> google.protobuf.Timestamp
+	22, // 20: streamgateway.public.v1.WorkStateFrame.updated_at:type_name -> google.protobuf.Timestamp
+	14, // 21: streamgateway.public.v1.WorkStateFrame.work_progress:type_name -> streamgateway.public.v1.WorkProgress
+	23, // 22: streamgateway.public.v1.WorkStateFrame.preparation_progress:type_name -> agent.public.v1.StartupProgress
+	24, // 23: streamgateway.public.v1.WorkStateFrame.subagents:type_name -> agent.public.v1.SubAgent
+	22, // 24: streamgateway.public.v1.StreamDiagnosticFrame.occurred_at:type_name -> google.protobuf.Timestamp
+	4,  // 25: streamgateway.public.v1.StreamGatewayService.WatchStream:input_type -> streamgateway.public.v1.WatchStreamRequest
+	12, // 26: streamgateway.public.v1.StreamGatewayService.ListMessagesBySession:input_type -> streamgateway.public.v1.ListMessagesBySessionRequest
+	2,  // 27: streamgateway.public.v1.StreamGatewayService.GetMessageDetail:input_type -> streamgateway.public.v1.GetMessageDetailRequest
+	0,  // 28: streamgateway.public.v1.StreamGatewayService.GetToolDetail:input_type -> streamgateway.public.v1.GetToolDetailRequest
+	5,  // 29: streamgateway.public.v1.StreamGatewayService.WatchStream:output_type -> streamgateway.public.v1.WatchStreamResponse
+	13, // 30: streamgateway.public.v1.StreamGatewayService.ListMessagesBySession:output_type -> streamgateway.public.v1.ListMessagesBySessionResponse
+	3,  // 31: streamgateway.public.v1.StreamGatewayService.GetMessageDetail:output_type -> streamgateway.public.v1.GetMessageDetailResponse
+	1,  // 32: streamgateway.public.v1.StreamGatewayService.GetToolDetail:output_type -> streamgateway.public.v1.GetToolDetailResponse
+	29, // [29:33] is the sub-list for method output_type
+	25, // [25:29] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_streamgateway_public_v1_streamgateway_proto_init() }
@@ -1536,19 +1651,20 @@ func file_streamgateway_public_v1_streamgateway_proto_init() {
 		(*WatchStreamResponse_Diagnostic)(nil),
 		(*WatchStreamResponse_AccessWithdrawn)(nil),
 		(*WatchStreamResponse_Heartbeat)(nil),
+		(*WatchStreamResponse_MessageDraft)(nil),
 	}
-	file_streamgateway_public_v1_streamgateway_proto_msgTypes[8].OneofWrappers = []any{
+	file_streamgateway_public_v1_streamgateway_proto_msgTypes[9].OneofWrappers = []any{
 		(*WorkAccessFrame_RevokedReaderId)(nil),
 		(*WorkAccessFrame_MadePrivate)(nil),
 	}
-	file_streamgateway_public_v1_streamgateway_proto_msgTypes[11].OneofWrappers = []any{}
+	file_streamgateway_public_v1_streamgateway_proto_msgTypes[12].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_streamgateway_public_v1_streamgateway_proto_rawDesc), len(file_streamgateway_public_v1_streamgateway_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

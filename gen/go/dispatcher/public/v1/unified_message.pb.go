@@ -1015,7 +1015,11 @@ type MessagePayload struct {
 	// A user input: the input ID the Harness echoed it under, the one the input
 	// was sent with, so a reader matches what it sent to the recorded message.
 	// Empty for any other message, and for an input whose echo kept no ID.
-	InputId       string `protobuf:"bytes,2,opt,name=input_id,json=inputId,proto3" json:"input_id,omitempty"`
+	InputId string `protobuf:"bytes,2,opt,name=input_id,json=inputId,proto3" json:"input_id,omitempty"`
+	// Assistant text that was told live as a Message Draft: the draft_key its
+	// MessageDraftFrames carried, so a reader replaces that draft with this
+	// message. Empty for any other message.
+	DraftKey      string `protobuf:"bytes,3,opt,name=draft_key,json=draftKey,proto3" json:"draft_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1060,6 +1064,13 @@ func (x *MessagePayload) GetContent() []*ContentBlock {
 func (x *MessagePayload) GetInputId() string {
 	if x != nil {
 		return x.InputId
+	}
+	return ""
+}
+
+func (x *MessagePayload) GetDraftKey() string {
+	if x != nil {
+		return x.DraftKey
 	}
 	return ""
 }
@@ -1748,10 +1759,11 @@ const file_dispatcher_public_v1_unified_message_proto_rawDesc = "" +
 	"\fContentBlock\x12:\n" +
 	"\x04type\x18\x01 \x01(\x0e2&.dispatcher.public.v1.ContentBlockTypeR\x04type\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1b\n" +
-	"\tmime_type\x18\x03 \x01(\tR\bmimeType\"i\n" +
+	"\tmime_type\x18\x03 \x01(\tR\bmimeType\"\x86\x01\n" +
 	"\x0eMessagePayload\x12<\n" +
 	"\acontent\x18\x01 \x03(\v2\".dispatcher.public.v1.ContentBlockR\acontent\x12\x19\n" +
-	"\binput_id\x18\x02 \x01(\tR\ainputId\"h\n" +
+	"\binput_id\x18\x02 \x01(\tR\ainputId\x12\x1b\n" +
+	"\tdraft_key\x18\x03 \x01(\tR\bdraftKey\"h\n" +
 	"\rActionPayload\x12 \n" +
 	"\ftool_call_id\x18\x01 \x01(\tR\n" +
 	"toolCallId\x12\x1b\n" +

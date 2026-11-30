@@ -218,6 +218,10 @@ message MessagePayload {
   // was sent with, so a reader matches what it sent to the recorded message.
   // Empty for any other message, and for an input whose echo kept no ID.
   string input_id = 2;
+  // Assistant text that was told live as a Message Draft: the draft_key its
+  // MessageDraftFrames carried, so a reader replaces that draft with this
+  // message. Empty for any other message.
+  string draft_key = 3;
 }
 
 // ActionPayload is a tool call; its full input is the message's detail body.
